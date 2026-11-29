@@ -1,6 +1,6 @@
 @font-face {
 	font-family: Inter;
-	src: url("/assets/fonts/inter-cyrillic.woff2") format("woff2");
+	src: url("fonts/inter-cyrillic.woff2") format("woff2");
 	font-style: normal;
 	font-weight: 100 900;
 	font-display: swap;
@@ -9,7 +9,7 @@
 
 @font-face {
 	font-family: Inter;
-	src: url("/assets/fonts/inter-latin.woff2") format("woff2");
+	src: url("fonts/inter-latin.woff2") format("woff2");
 	font-style: normal;
 	font-weight: 100 900;
 	font-display: swap;
