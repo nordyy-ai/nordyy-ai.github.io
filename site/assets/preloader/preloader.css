@@ -1,0 +1,64 @@
+:root[data-preloader] {
+	overflow: hidden;
+}
+
+:root[data-preloader="boot"]::after {
+	content: "";
+	position: fixed;
+	z-index: 1200;
+	inset: 0;
+}
+
+.nordyy-preloader {
+	--preloader-text: var(--text);
+	--preloader-accent: var(--accent);
+	position: fixed;
+	z-index: 1200;
+	inset: 0;
+	overflow: hidden;
+	isolation: isolate;
+	touch-action: none;
+}
+
+.nordyy-preloader-backdrop,
+.nordyy-preloader-canvas {
+	position: absolute;
+	inset: 0;
+	inline-size: 100%;
+	block-size: 100%;
+	pointer-events: none;
+}
+
+:root[data-preloader="boot"]::after,
+.nordyy-preloader-backdrop {
+	background:
+		radial-gradient(circle at 23% 29%, #A9B7FF53 0 1px, transparent 2px),
+		radial-gradient(circle at 75% 34%, #A9B7FF61 0 1px, transparent 2px),
+		radial-gradient(circle at 83% 63%, #A9B7FF37 0 1px, transparent 2px),
+		radial-gradient(circle at 38% 73%, #A9B7FF43 0 1px, transparent 2px),
+		radial-gradient(circle at 61% 19%, #A9B7FF37 0 1px, transparent 2px),
+		radial-gradient(ellipse at 50% 49%, #29366265, transparent 42%),
+		radial-gradient(ellipse at 67% 69%, #18234E85, transparent 58%),
+		radial-gradient(ellipse at 32% 21%, #231D4166, transparent 54%),
+		var(--background, #080A12);
+}
+
+.nordyy-preloader-status {
+	position: fixed;
+	inline-size: 1px;
+	block-size: 1px;
+	overflow: hidden;
+	clip-path: inset(50%);
+	white-space: nowrap;
+}
+
+@media (prefers-reduced-motion: reduce) {
+	:root[data-preloader="boot"]::after,
+	.nordyy-preloader {
+		display: none;
+	}
+
+	:root[data-preloader]:not([data-cinematic-lock]) {
+		overflow: visible;
+	}
+}

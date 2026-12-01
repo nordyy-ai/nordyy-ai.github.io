@@ -1,7 +1,7 @@
 import { mix, randomSequence, smooth } from "./math.js";
 
 function drawIcon(context, bounds, element, icons) {
-	const id = element.querySelector("use").getAttribute("href").split("#").at(-1);
+	const id = element.querySelector("use")?.getAttribute("href")?.split("#").at(-1);
 	const symbol = icons?.getElementById(id);
 	if (!symbol) return;
 	const rect = element.getBoundingClientRect();
@@ -22,12 +22,9 @@ function drawIcon(context, bounds, element, icons) {
 }
 
 // Координаты слов берутся из фактической вёрстки, включая переносы строк.
-function drawTextMask(context, stage, panel, icons) {
-	const bounds = stage.getBoundingClientRect();
-	context.clearRect(0, 0, context.canvas.width, context.canvas.height);
+function drawTextMask(context, bounds, elements, icons) {
 	context.fillStyle = "white";
 	context.textBaseline = "alphabetic";
-	const elements = panel.matches("[data-ink]") ? [panel] : panel.querySelectorAll("[data-ink]");
 	for (const element of elements) {
 		if (element instanceof SVGElement) {
 			drawIcon(context, bounds, element, icons);
@@ -51,6 +48,22 @@ function drawTextMask(context, stage, panel, icons) {
 	}
 }
 
+function inkBounds(elements, stage, width, height) {
+	if (!elements.length) return null;
+	const range = document.createRange();
+	const rects = elements.map((element) => {
+		if (element instanceof SVGElement) return element.getBoundingClientRect();
+		range.selectNodeContents(element);
+		return range.getBoundingClientRect();
+	});
+	const left = Math.max(0, Math.floor(Math.min(...rects.map(rect => rect.left)) - stage.left - 3));
+	const top = Math.max(0, Math.floor(Math.min(...rects.map(rect => rect.top)) - stage.top - 3));
+	const right = Math.min(width, Math.ceil(Math.max(...rects.map(rect => rect.right)) - stage.left + 3));
+	const bottom = Math.min(height, Math.ceil(Math.max(...rects.map(rect => rect.bottom)) - stage.top + 3));
+	if (right <= left || bottom <= top) return null;
+	return { left, top, width: right - left, height: bottom - top };
+}
+
 function particleSprite(color) {
 	const sprite = document.createElement("canvas");
 	sprite.width = sprite.height = 16;
@@ -68,6 +81,7 @@ export function createReconstruction(canvas, stage, panels) {
 	const context = canvas.getContext("2d");
 	const mask = document.createElement("canvas");
 	const maskContext = mask.getContext("2d", { willReadFrequently: true });
+	if (!context || !maskContext) throw new Error("Не удалось создать холст для сборки текста.");
 	const groups = new Map();
 	const darkSprite = particleSprite("#C8D4FF");
 	const lightSprite = particleSprite("#4555B8");
@@ -80,18 +94,35 @@ export function createReconstruction(canvas, stage, panels) {
 		canvas.width = Math.round(width * ratio);
 		canvas.height = Math.round(height * ratio);
 		context.setTransform(ratio, 0, 0, ratio, 0, 0);
-		mask.width = width;
-		mask.height = height;
+		const stageBounds = stage.getBoundingClientRect();
 		for (const panel of panels) {
-			drawTextMask(maskContext, stage, panel, icons);
-			const data = maskContext.getImageData(0, 0, width, height).data;
+			const ink = panel.matches("[data-ink]") ? [panel] : [...panel.querySelectorAll("[data-ink]")];
+			const crop = inkBounds(ink, stageBounds, width, height);
+			if (!crop) {
+				groups.delete(panel);
+				continue;
+			}
+			mask.width = crop.width;
+			mask.height = crop.height;
+			drawTextMask(maskContext, {
+				left: stageBounds.left + crop.left,
+				top: stageBounds.top + crop.top,
+			}, ink, icons);
+			const data = maskContext.getImageData(0, 0, crop.width, crop.height).data;
 			const random = randomSequence(6624 + panel.id.length);
 			const points = [];
 			const step = panel.classList.contains("focus-item") ? 2 : 3;
-			for (let y = 0; y < height; y += step) {
-				for (let x = 0; x < width; x += step) {
-					if (data[(y * width + x) * 4 + 3] < 110) continue;
-					points.push({ x, y, seed: random(), angle: random() * Math.PI * 2, delay: random() * 0.18 });
+			for (let y = 0; y < crop.height; y += step) {
+				for (let x = 0; x < crop.width; x += step) {
+					if (data[(y * crop.width + x) * 4 + 3] < 110) continue;
+					const seed = random();
+					const angle = random() * Math.PI * 2;
+					const delay = random() * 0.18;
+					const spread = 14 + seed * Math.min(width, height) * 0.17;
+					points.push({
+						x: x + crop.left, y: y + crop.top, seed, delay,
+						dx: Math.cos(angle) * spread, dy: Math.sin(angle) * spread,
+					});
 				}
 			}
 			const stride = Math.max(1, Math.ceil(points.length / 8200));
@@ -105,16 +136,18 @@ export function createReconstruction(canvas, stage, panels) {
 		const points = groups.get(panel) || [];
 		const sprite = document.documentElement.dataset.theme === "light" ? lightSprite : darkSprite;
 		const fade = smooth(progress, 0.74, 1);
-		panel.style.opacity = String(fade * (1 - fadeOut));
-		panel.style.pointerEvents = fade > 0.99 && fadeOut < 0.01 ? "auto" : "none";
+		const opacity = String(fade * (1 - fadeOut));
+		const pointerEvents = fade > 0.99 && fadeOut < 0.01 ? "auto" : "none";
+		if (panel.style.opacity !== opacity) panel.style.opacity = opacity;
+		if (panel.style.pointerEvents !== pointerEvents) panel.style.pointerEvents = pointerEvents;
 		const alpha = smooth(progress, 0, 0.22) * (1 - fade) * (1 - fadeOut);
 		if (alpha <= 0.001) return;
 		for (const point of points) {
 			const p = smooth(progress, point.delay, 0.80 + point.delay);
 			if (p === 0) continue;
-			const spread = Math.sin(Math.PI * p) ** 2 * (14 + point.seed * Math.min(width, height) * 0.17);
-			const x = mix(origin.x, point.x, p) + Math.cos(point.angle) * spread;
-			const y = mix(origin.y, point.y, p) + Math.sin(point.angle) * spread;
+			const spread = Math.sin(Math.PI * p) ** 2;
+			const x = mix(origin.x, point.x, p) + point.dx * spread;
+			const y = mix(origin.y, point.y, p) + point.dy * spread;
 			context.globalAlpha = alpha * smooth(p, 0, 0.15) * (0.54 + point.seed * 0.46);
 			const size = 2.3 + point.seed * 2.4;
 			context.drawImage(sprite, x - size / 2, y - size / 2, size, size);

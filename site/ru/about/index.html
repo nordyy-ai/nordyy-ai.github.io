@@ -9,30 +9,43 @@
     <link rel="alternate" hreflang="en" href="https://nordyy-ai.github.io/site/about/">
     <link rel="alternate" hreflang="ru" href="https://nordyy-ai.github.io/site/ru/about/">
     <link rel="icon" href="../../assets/mark.svg" type="image/svg+xml">
-    <script src="../../assets/preferences-init.js"></script>
-    <link rel="stylesheet" href="../../assets/site.css">
-    <script type="module" src="../../assets/site.js"></script>
+    <script src="../../assets/preferences-init.js?v=4"></script>
+    <link rel="stylesheet" href="../../assets/preloader/preloader.css">
+    <script src="../../assets/preloader/boot.js"></script>
+    <script src="../../assets/unavailable.js" defer></script>
+    <link rel="stylesheet" href="../../assets/site.css?v=4">
+    <script type="module" src="../../assets/site.js?v=4"></script>
   </head>
   <body>
     <a class="skip-link" href="#main">К содержанию</a>
-    <header class="site-header">
-      <div class="shell header-inner">
-        <a class="wordmark" href="../index.html">NORDYY<span>.</span></a>
-        <nav class="navigation" aria-label="Основная навигация">
-          <a href="../index.html">Главная</a>
-          <a href="index.html" aria-current="page">Обо мне</a>
-        </nav>
-        <div class="settings">
-          <a class="language-link" href="../../about/index.html" lang="en" hreflang="en" aria-label="English">EN</a>
-          <button class="icon-control" type="button" data-theme-control aria-label="Светлая тема" title="Светлая тема" aria-pressed="false" hidden>
-            <svg class="icon when-dark" aria-hidden="true"><use href="../../assets/icons.svg#sun"></use></svg><svg class="icon when-light" aria-hidden="true"><use href="../../assets/icons.svg#moon"></use></svg>
-          </button>
-          <button class="icon-control" type="button" data-motion-control aria-label="Анимация" title="Анимация" data-system-label="Движение отключено настройкой устройства." aria-pressed="true" hidden>
-            <svg class="icon when-moving" aria-hidden="true"><use href="../../assets/icons.svg#pause"></use></svg><svg class="icon when-still" aria-hidden="true"><use href="../../assets/icons.svg#play"></use></svg>
-          </button>
-        </div>
-      </div>
-    </header>
+	<header class="site-header">
+		<div class="header-inner">
+			<a class="wordmark" href="../index.html">NORDYY<span>.</span></a>
+			<nav class="navigation" aria-label="Основная навигация">
+				<a href="../index.html">Главная</a>
+				<a href="index.html" aria-current="page">Обо мне</a>
+				<a href="../projects/index.html">Проекты</a>
+			</nav>
+			<details class="settings">
+				<summary class="icon-control settings-toggle" aria-label="Настройки">
+					<img src="../../assets/settings.svg" width="24" height="24" alt="">
+				</summary>
+				<div class="settings-panel">
+					<a class="language-link" href="../../about/index.html" lang="en" hreflang="en"><span class="settings-language-code" aria-hidden="true">EN</span>English</a>
+					<button type="button" data-theme-control aria-label="Светлая тема" data-feature-unavailable hidden>
+						<img class="icon when-dark" src="../../assets/icons/sun.svg" width="24" height="24" alt="">
+
+						<span data-theme-label>Светлая тема</span>
+					</button>
+					<button type="button" data-motion-control aria-label="Анимации" data-system-label="Движение отключено в настройках." hidden>
+						<img class="icon when-moving" src="../../assets/icons/pause.svg" width="24" height="24" alt="">
+						<img class="icon when-still" src="../../assets/icons/play.svg" width="24" height="24" alt="">
+						Анимации
+					</button>
+				</div>
+			</details>
+		</div>
+	</header>
     <main id="main" tabindex="-1">
       <section class="shell about-hero" aria-labelledby="about-title">
         <div class="about-intro">
@@ -93,14 +106,14 @@
         </section>
         <section class="section section-split contact" data-reveal>
           <h2>Контакты</h2>
-          <div><a class="button button-secondary" href="https://github.com/nordyy-ai">GitHub <svg class="icon " aria-hidden="true"><use href="../../assets/icons.svg#diagonal"></use></svg></a></div>
+          <div><a class="button button-secondary" href="https://github.com/nordyy-ai">GitHub</a></div>
         </section>
       </div>
     </main>
     <footer class="site-footer">
       <div class="shell footer-inner">
         <a class="wordmark" href="../index.html">NORDYY<span>.</span></a>
-        <a class="text-link" href="https://github.com/nordyy-ai">GitHub <svg class="icon " aria-hidden="true"><use href="../../assets/icons.svg#diagonal"></use></svg></a>
+        <a class="text-link" href="https://github.com/nordyy-ai">GitHub</a>
       </div>
     </footer>
   </body>

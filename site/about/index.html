@@ -11,39 +11,42 @@
 	<link rel="alternate" hreflang="en" href="https://nordyy-ai.github.io/site/about/">
 	<link rel="alternate" hreflang="ru" href="https://nordyy-ai.github.io/site/ru/about/">
 	<link rel="icon" href="../assets/mark.svg" type="image/svg+xml">
-	<script src="../assets/preferences-init.js"></script>
-	<link rel="stylesheet" href="../assets/site.css">
-	<script type="module" src="../assets/site.js"></script>
+	<script src="../assets/preferences-init.js?v=4"></script>
+	<link rel="stylesheet" href="../assets/preloader/preloader.css">
+	<script src="../assets/preloader/boot.js"></script>
+	<script src="../assets/unavailable.js" defer></script>
+	<link rel="stylesheet" href="../assets/site.css?v=4">
+	<script type="module" src="../assets/site.js?v=4"></script>
 </head>
 
 <body>
 	<a class="skip-link" href="#main">Skip to content</a>
 	<header class="site-header">
-		<div class="shell header-inner">
+		<div class="header-inner">
 			<a class="wordmark" href="../index.html">NORDYY<span>.</span></a>
 			<nav class="navigation" aria-label="Main navigation">
 				<a href="../index.html">Home</a>
 				<a href="index.html" aria-current="page">About me</a>
+				<a href="../projects/index.html">Projects</a>
 			</nav>
-			<div class="settings">
-				<a class="language-link" href="../ru/about/index.html" lang="ru" hreflang="ru" aria-label="Русский">RU</a>
-				<button class="icon-control" type="button" data-theme-control aria-label="Light theme"
-					title="Light theme" aria-pressed="false" hidden>
-					<svg class="icon when-dark" aria-hidden="true">
-						<use href="../assets/icons.svg#sun"></use>
-					</svg><svg class="icon when-light" aria-hidden="true">
-						<use href="../assets/icons.svg#moon"></use>
-					</svg>
-				</button>
-				<button class="icon-control" type="button" data-motion-control aria-label="Motion" title="Motion"
-					data-system-label="Motion is disabled by your device setting." aria-pressed="true" hidden>
-					<svg class="icon when-moving" aria-hidden="true">
-						<use href="../assets/icons.svg#pause"></use>
-					</svg><svg class="icon when-still" aria-hidden="true">
-						<use href="../assets/icons.svg#play"></use>
-					</svg>
-				</button>
-			</div>
+			<details class="settings">
+				<summary class="icon-control settings-toggle" aria-label="Settings">
+					<img src="../assets/settings.svg" width="24" height="24" alt="">
+				</summary>
+				<div class="settings-panel">
+					<a class="language-link" href="../ru/about/index.html" lang="ru" hreflang="ru"><span class="settings-language-code" aria-hidden="true">RU</span>Русский</a>
+					<button type="button" data-theme-control aria-label="Light theme" data-feature-unavailable hidden>
+						<img class="icon when-dark" src="../assets/icons/sun.svg" width="24" height="24" alt="">
+
+						<span data-theme-label>Light theme</span>
+					</button>
+					<button type="button" data-motion-control aria-label="Motion" data-system-label="Motion is disabled in settings." hidden>
+						<img class="icon when-moving" src="../assets/icons/pause.svg" width="24" height="24" alt="">
+						<img class="icon when-still" src="../assets/icons/play.svg" width="24" height="24" alt="">
+						Motion
+					</button>
+				</div>
+			</details>
 		</div>
 	</header>
 	<main id="main" tabindex="-1">
@@ -132,19 +135,14 @@
 			</section>
 			<section class="section section-split contact" data-reveal>
 				<h2>Contact</h2>
-				<div><a class="button button-secondary" href="https://github.com/nordyy-ai">GitHub <svg class="icon "
-							aria-hidden="true">
-							<use href="../assets/icons.svg#diagonal"></use>
-						</svg></a></div>
+				<div><a class="button button-secondary" href="https://github.com/nordyy-ai">GitHub</a></div>
 			</section>
 		</div>
 	</main>
 	<footer class="site-footer">
 		<div class="shell footer-inner">
 			<a class="wordmark" href="../index.html">NORDYY<span>.</span></a>
-			<a class="text-link" href="https://github.com/nordyy-ai">GitHub <svg class="icon " aria-hidden="true">
-					<use href="../assets/icons.svg#diagonal"></use>
-				</svg></a>
+			<a class="text-link" href="https://github.com/nordyy-ai">GitHub</a>
 		</div>
 	</footer>
 </body>

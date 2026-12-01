@@ -7,6 +7,7 @@ export function createTerminal(root) {
 	const bar = root.querySelector("#loading-bar");
 	const file = root.querySelector("#file");
 	const logs = ["#log1", "#log2", ".progress-track", "#log3", "#file"].map(selector => root.querySelector(selector));
+	if (!command || !cursor || !loading || !bar || !file || logs.some(log => !log)) return null;
 	let time = 0;
 	let direction = 0;
 	let previous = 0;

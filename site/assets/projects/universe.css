@@ -1,0 +1,361 @@
+.universe {
+	--space-base: #080A12;
+	--space-lift: #141D3E;
+	--space-rim: #2A3D78;
+	--space-label: #ECF0FF;
+	--space-panel: #11182D;
+	position: relative;
+	isolation: isolate;
+	display: grid;
+	grid-template-rows: minmax(0, 1fr) auto;
+	min-block-size: calc(100svh - 4.7rem);
+	padding-block: min(2vh, 1rem) 1rem;
+	background: radial-gradient(ellipse at 50% 56%, var(--space-lift), var(--space-base) 70%);
+	color: var(--text);
+}
+
+[data-theme="light"] .universe {
+	--space-base: #F5F6FA;
+	--space-lift: #DCE4F9;
+	--space-rim: #A0ADE2;
+	--space-label: #242E59;
+	--space-panel: #F7F9FF;
+}
+
+.universe-heading {
+	position: absolute;
+	inline-size: 1px;
+	block-size: 1px;
+	overflow: hidden;
+	clip-path: inset(50%);
+	white-space: nowrap;
+}
+
+.universe-stage {
+	position: relative;
+	min-block-size: clamp(20rem, 47svh, 38rem);
+	isolation: isolate;
+	overflow: clip;
+	touch-action: pan-y pinch-zoom;
+}
+
+.universe-stage canvas,
+.universe-poster {
+	position: absolute;
+	inset: 0;
+	inline-size: 100%;
+	block-size: 100%;
+	pointer-events: none;
+}
+
+.universe-poster {
+	display: grid;
+	place-items: center;
+}
+
+.universe-stage[data-live] .universe-poster {
+	visibility: hidden;
+}
+
+.poster-core,
+.poster-satellite {
+	inline-size: clamp(5.5rem, 16vw, 11rem);
+	aspect-ratio: 1;
+	border: 1px solid #FFCB72;
+	border-radius: 50%;
+	background: radial-gradient(circle at 34% 30%, #FFE4A1, #F9AE40 28%, #BB5520 58%, #713116 82%);
+	box-shadow: 0 0 3rem #FBA23A61;
+}
+
+.poster-ring {
+	position: absolute;
+	inline-size: min(41rem, 80%);
+	block-size: 36%;
+	border: 1px solid var(--space-rim);
+	border-radius: 50%;
+	transform: rotate(-17deg);
+}
+
+.poster-satellite {
+	position: absolute;
+	inset: 25% 28% auto auto;
+	inline-size: 1.8rem;
+	border-color: #9AE5D6;
+	background: radial-gradient(circle at 34% 30%, #9AE5D6, #38A891 42%, #195248 80%);
+	box-shadow: 0 0 1.5rem #49CDB459;
+}
+
+.universe-core,
+.universe-satellite {
+	position: absolute;
+	left: var(--object-x, 50%);
+	top: var(--object-y, 50%);
+	inline-size: var(--object-size, clamp(5.5rem, 16vw, 11rem));
+	block-size: var(--object-size, clamp(5.5rem, 16vw, 11rem));
+	transform: translate(-50%, -50%);
+	display: grid;
+	place-items: center;
+	min-inline-size: 44px;
+	min-block-size: 44px;
+	padding: 0;
+	border: 0;
+	border-radius: 50%;
+	background: transparent;
+	color: #FFFFFF;
+	text-decoration: none;
+	cursor: pointer;
+}
+
+.universe-satellite {
+	z-index: 1;
+}
+
+.universe-core:focus-visible,
+.universe-satellite:focus-visible {
+	outline: 2px solid var(--accent);
+	outline-offset: 5px;
+}
+
+.core-mark {
+	font-size: clamp(1.45rem, 3.7vw, 3rem);
+	font-weight: 830;
+	letter-spacing: -0.075em;
+	text-shadow: 0 2px 18px #090E2A;
+}
+
+.core-mark span {
+	color: #FFE6AD;
+}
+
+.core-label,
+.satellite-label {
+	position: absolute;
+	inset: calc(100% + 0.6rem) auto auto 50%;
+	transform: translateX(-50%);
+	padding: 0.3rem 0.55rem;
+	border: 1px solid var(--space-rim);
+	border-radius: 0.3rem;
+	background: var(--space-panel);
+	color: var(--space-label);
+	font: 0.69rem/1.3 var(--mono);
+	white-space: nowrap;
+	pointer-events: none;
+}
+
+.satellite-label {
+	transform: translateX(calc(-50% + var(--label-shift, 0px)));
+	opacity: 0;
+	transition: opacity 160ms ease;
+}
+
+.universe-satellite:is(:hover, :focus-visible) .satellite-label {
+	opacity: 1;
+}
+
+.universe-actions {
+	position: relative;
+	display: flex;
+	flex-wrap: wrap;
+	justify-content: center;
+	gap: 0.65rem;
+	padding-inline: 1rem;
+}
+
+.archive-jump {
+	display: inline-flex;
+	align-items: center;
+	min-block-size: 2.75rem;
+	padding-inline: 0.4rem;
+	color: var(--muted);
+	font-size: 0.83rem;
+	text-decoration: underline;
+	text-decoration-color: var(--control-border);
+	text-underline-offset: 0.32em;
+}
+
+.archive-jump:hover {
+	color: var(--accent);
+}
+
+.core-mark,
+.core-label {
+	opacity: 0;
+	transition: opacity 160ms ease;
+}
+
+.universe-core:is(:hover, :focus-visible) :is(.core-mark, .core-label) {
+	opacity: 1;
+}
+
+.universe[data-travel] .universe-stage :is(.core-mark, .core-label, .satellite-label) {
+	opacity: 0;
+}
+
+.travel-veil {
+	position: fixed;
+	z-index: 1000;
+	inset: 0;
+	background: var(--background);
+	opacity: 0;
+	pointer-events: none;
+}
+
+.project-archive {
+	padding-block: 4rem 5rem;
+}
+
+.project-archive p {
+	margin-block: 0.45rem 1.6rem;
+	color: var(--muted);
+}
+
+.archive-records {
+	margin: 0;
+	padding: 0;
+	list-style: none;
+	border-block-start: 1px solid var(--border);
+}
+
+.archive-record {
+	display: grid;
+	grid-template-columns: minmax(7.5rem, 21%) minmax(0, 1fr);
+	align-items: center;
+	gap: clamp(1rem, 4vw, 3.2rem);
+	padding-block: 1rem;
+	border-block-end: 1px solid var(--border);
+	color: var(--text);
+	text-decoration: none;
+}
+
+.archive-record img {
+	display: block;
+	inline-size: 100%;
+	block-size: auto;
+	aspect-ratio: 1000 / 640;
+	object-fit: cover;
+	border-radius: 0.45rem;
+}
+
+.archive-record:hover h3,
+.archive-record:focus-visible h3 {
+	color: var(--accent);
+}
+
+.record-copy p {
+	margin: 0.4rem 0 0;
+}
+
+.record-index {
+	color: var(--accent);
+	font: 0.74rem/1.5 var(--mono);
+	letter-spacing: 0.09em;
+	text-transform: uppercase;
+}
+
+.record-copy h3 {
+	margin-block-start: 0.32rem;
+	font-size: clamp(1.05rem, 3vw, 1.65rem);
+}
+
+.dossier {
+	max-inline-size: 71rem;
+	padding-block: clamp(2rem, 6vw, 5rem) 5rem;
+}
+
+.dossier h1 {
+	margin-block: 0.4rem 0.75rem;
+	font-size: clamp(2.5rem, 7vw, 6.25rem);
+	letter-spacing: -0.06em;
+	line-height: 1;
+}
+
+.dossier .archive-jump {
+	margin-block-end: 1rem;
+}
+
+.dossier-lead {
+	max-inline-size: 40rem;
+	color: var(--muted);
+	font-size: clamp(1rem, 2.4vw, 1.25rem);
+}
+
+.dossier-cover {
+	margin: 2rem 0 0;
+}
+
+.dossier-diagram {
+	margin: 1.2rem 0 0;
+}
+
+.dossier :is(.dossier-cover, .dossier-diagram) img {
+	display: block;
+	inline-size: 100%;
+	block-size: auto;
+	border-radius: 0.6rem;
+	background: var(--surface);
+}
+
+.dossier-cover img {
+	aspect-ratio: 16 / 8;
+	object-fit: cover;
+}
+
+.dossier figcaption {
+	margin-block-start: 0.45rem;
+	color: var(--muted);
+	font-size: 0.78rem;
+}
+
+.dossier-section {
+	display: grid;
+	grid-template-columns: minmax(9rem, 1fr) minmax(0, 2fr);
+	gap: 1.2rem;
+	margin-block-start: 2.5rem;
+	padding-block-start: 1.6rem;
+	border-block-start: 1px solid var(--border);
+}
+
+.dossier-section p {
+	color: var(--muted);
+}
+
+@media (max-width: 38rem) {
+	.universe {
+		min-block-size: calc(100svh - 5.85rem);
+	}
+
+	.universe-stage {
+		min-block-size: 19rem;
+	}
+
+	.archive-record {
+		grid-template-columns: minmax(0, 1fr);
+	}
+
+	.archive-record img {
+		max-inline-size: 15rem;
+	}
+
+	.dossier-section {
+		grid-template-columns: minmax(0, 1fr);
+	}
+}
+
+.archive-search {
+	display: grid;
+	gap: 0.3rem;
+	max-inline-size: 21rem;
+	margin-block: 1.2rem 1.8rem;
+	color: var(--muted);
+	font-size: 0.9rem;
+}
+
+.archive-search input {
+	min-block-size: 2.75rem;
+	padding-inline: 0.65rem;
+	border: 1px solid var(--control-border);
+	border-radius: 0.35rem;
+	background: var(--surface);
+	color: var(--text);
+	font: inherit;
+}

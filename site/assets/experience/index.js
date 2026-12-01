@@ -1,8 +1,8 @@
 import { clamp, segment, smooth } from "./math.js";
 import { APPROACH_START, createSpace } from "./space.js";
-import { createTerminal } from "./terminal.js";
-import { createReconstruction } from "./reconstruction.js";
-import { createContent } from "./content.js";
+import { createTerminal } from "./terminal.js?v=3";
+import { createReconstruction } from "./reconstruction.js?v=3";
+import { createContent } from "./focus-sequence.js";
 
 const GATE = 0.84;
 const FIRST_TEXT = 0.76;
@@ -26,16 +26,23 @@ function scrubProgress(current, target, elapsed) {
 function start() {
 	const root = document.documentElement;
 	const journey = document.querySelector("#cinematic");
-	const stage = journey.querySelector(".cinematic-stage");
+	const stage = journey?.querySelector(".cinematic-stage");
 	const header = document.querySelector(".site-header");
-	const canvas = stage.querySelector("[data-space]");
-	const projectStage = stage.querySelector("[data-project-stage]");
+	const canvas = stage?.querySelector("[data-space]");
+	const textCanvas = stage?.querySelector("[data-reconstruction]");
+	const projectStage = stage?.querySelector("[data-project-stage]");
 	const project = document.querySelector("#project");
+	const controls = stage?.querySelector(".cinematic-controls");
+	const forward = controls?.querySelector("[data-continue]");
+	const reverse = controls?.querySelector("[data-reverse]");
+	const trigger = document.querySelector(".hero .button-primary");
+	const terminalRoot = stage?.querySelector(".cinematic-terminal");
+	if (!header || !canvas || !textCanvas || !projectStage || !project || !forward || !reverse || !terminalRoot) return;
 	const projectSlot = document.createComment("Исходное место раздела о проекте");
 	project.before(projectSlot);
-	const controls = stage.querySelector(".cinematic-controls");
 	const reduced = matchMedia("(prefers-reduced-motion: reduce)");
-	const terminal = createTerminal(stage.querySelector(".cinematic-terminal"));
+	const terminal = createTerminal(terminalRoot);
+	if (!terminal) return;
 	let space;
 	let reconstruction;
 	let content;
@@ -48,11 +55,12 @@ function start() {
 	let destination = 0;
 	let touchY = null;
 	let done = ["#project", "#focus"].includes(location.hash);
-	let contextLost = false;
+	let failed = false;
 	let formingFocus = false;
 	let measure = true;
 	let renderedProgress = -1;
 	let renderedTime = -1;
+	let headerHeight = 0;
 
 	function schedule() {
 		if (!frame && space && !document.hidden) frame = requestAnimationFrame(render);
@@ -79,11 +87,6 @@ function start() {
 		return GATE;
 	}
 
-	function onScroll() {
-		boundScroll();
-		schedule();
-	}
-
 	function unlock() {
 		root.removeAttribute("data-cinematic-lock");
 		controls.hidden = true;
@@ -102,6 +105,7 @@ function start() {
 	}
 
 	function enter(next) {
+		if (!space || !content || journey.hidden) return;
 		playing = Math.sign(next - time);
 		destination = next;
 		root.dataset.cinematicLock = "";
@@ -111,7 +115,6 @@ function start() {
 			placeProject(false);
 			formingFocus = true;
 			content.begin();
-			content.render(0);
 		} else {
 			jump(GATE);
 		}
@@ -121,9 +124,10 @@ function start() {
 	function steer(direction) {
 		if (!direction) return;
 		if (!root.hasAttribute("data-cinematic-lock")) {
+			if (done) return;
 			const raw = scrollProgress();
 			const target = clamp(raw / GATE);
-			if (!done && raw > 0 && raw <= GATE + 0.002 && (target - progress) * direction < -0.025) {
+			if (raw > 0 && raw <= GATE + 0.002 && (target - progress) * direction < -0.025) {
 				jump(progress * GATE);
 			}
 			return;
@@ -140,8 +144,7 @@ function start() {
 		schedule();
 	}
 
-	function skip(event) {
-		event?.preventDefault();
+	function skip() {
 		playing = 0;
 		time = 1;
 		progress = 1;
@@ -156,10 +159,38 @@ function start() {
 		schedule();
 	}
 
-	function shutdown() {
+	function capturePosition() {
+		const top = header.offsetHeight;
+		const scene = journey.getBoundingClientRect();
+		if (!formingFocus && scene.top <= top && scene.bottom > top) return { scene: true };
+		const scroller = document.scrollingElement ?? root;
+		if (scroller.scrollHeight - scroller.clientHeight - scroller.scrollTop <= 2) return { bottom: true };
+		const elements = document.querySelectorAll(".hero, .content #project, #focus, .notes-grid, .site-footer");
+		for (const element of elements) {
+			const rect = element.getBoundingClientRect();
+			if (rect.bottom > top && rect.top < innerHeight) return { element, top: rect.top };
+		}
+		return null;
+	}
+
+	function restorePosition(position) {
+		const scroller = document.scrollingElement ?? root;
+		if (position.scene) {
+			project.scrollIntoView({ behavior: "instant" });
+		} else if (position.bottom) {
+			window.scrollTo({ top: scroller.scrollHeight, behavior: "instant" });
+		} else {
+			const distance = position.element.getBoundingClientRect().top - position.top;
+			if (Math.abs(distance) > 0.5) window.scrollBy({ top: distance, behavior: "instant" });
+		}
+	}
+
+	function shutdown(keepPosition = false) {
+		const position = keepPosition && !journey.hidden ? capturePosition() : null;
 		unlock();
 		placeProject(false);
-		content?.reset();
+		content?.dispose();
+		content = undefined;
 		if (frame) cancelAnimationFrame(frame);
 		frame = 0;
 		lastTick = 0;
@@ -171,8 +202,16 @@ function start() {
 		space?.dispose();
 		space = null;
 		controller?.abort();
+		controller = undefined;
 		journey.hidden = true;
 		delete root.dataset.cinematicReady;
+		if (position) restorePosition(position);
+	}
+
+	function fail(error) {
+		failed = true;
+		shutdown(true);
+		console.warn("Кинематографическая сцена недоступна.", error);
 	}
 
 	function renderSequence() {
@@ -219,18 +258,30 @@ function start() {
 
 	function render(now) {
 		frame = 0;
-		if (document.hidden || journey.hidden) return;
+		if (document.hidden || journey.hidden || !space || !content) return;
+		try {
+			renderFrame(now);
+		} catch (error) {
+			fail(error);
+		}
+	}
+
+	function renderFrame(now) {
 		const elapsed = lastTick ? Math.min(Math.max(0, (now - lastTick) / 1000), 0.04) : 0;
 		lastTick = now;
-		root.style.setProperty("--cinematic-header", `${header.offsetHeight}px`);
-		content.revealNotesAndFooter();
+		const height = header.offsetHeight;
+		if (headerHeight !== height) {
+			headerHeight = height;
+			root.style.setProperty("--cinematic-header", `${height}px`);
+		}
 		if (formingFocus) {
 			advance(elapsed);
 			if (formingFocus) content.render(segment(time, FIRST_TEXT, 1));
-			if (playing) schedule();
-			else lastTick = 0;
+			if (!playing) lastTick = 0;
+			schedule();
 			return;
 		}
+		content.revealNotesAndFooter();
 		let raw = boundScroll();
 		if (raw < GATE - 0.015 && done && progress > 0) {
 			done = false;
@@ -268,24 +319,23 @@ function start() {
 	}
 
 	function configure() {
-		if (contextLost || reduced.matches || root.dataset.motion === "off") {
-			shutdown();
+		if (failed || reduced.matches || root.dataset.motion === "off") {
+			shutdown(true);
 			return;
 		}
 		if (space) return;
 		try {
 			space = createSpace(canvas);
-			reconstruction = createReconstruction(stage.querySelector("[data-reconstruction]"), stage, [projectStage]);
-			content = createContent(root, header);
+			reconstruction = createReconstruction(textCanvas, stage, [projectStage]);
+			content = createContent(root, header, fail);
 		} catch (error) {
-			shutdown();
-			console.warn("Кинематографическая сцена недоступна.", error);
+			fail(error);
 			return;
 		}
 
 		controller = new AbortController();
 		const options = { signal: controller.signal };
-		window.addEventListener("scroll", onScroll, { ...options, passive: true });
+		window.addEventListener("scroll", schedule, { ...options, passive: true });
 		window.addEventListener("wheel", (event) => {
 			if (!event.ctrlKey && Math.abs(event.deltaY) > Math.abs(event.deltaX)) steer(Math.sign(event.deltaY));
 		}, { ...options, passive: true });
@@ -300,11 +350,13 @@ function start() {
 			touchY = next;
 		}, { ...options, passive: true });
 		window.addEventListener("resize", () => { measure = true; content.resize(); schedule(); }, options);
+		window.visualViewport?.addEventListener("resize", schedule, options);
+		window.visualViewport?.addEventListener("scroll", schedule, { ...options, passive: true });
 		document.addEventListener("visibilitychange", () => { lastTick = 0; schedule(); }, options);
 		canvas.addEventListener("webglcontextlost", (event) => {
 			event.preventDefault();
-			contextLost = true;
-			shutdown();
+			failed = true;
+			shutdown(true);
 		}, options);
 		journey.hidden = false;
 		root.dataset.cinematicReady = "";
@@ -313,12 +365,9 @@ function start() {
 		schedule();
 	}
 
-	for (const link of document.querySelectorAll(".cinematic-skip, .focus-skip")) {
-		link.addEventListener("click", skip);
-	}
-	stage.querySelector("[data-continue]").addEventListener("click", () => enter(1));
-	stage.querySelector("[data-reverse]").addEventListener("click", () => enter(0));
-	document.querySelector(".hero .button-primary").addEventListener("click", (event) => {
+	forward.addEventListener("click", () => enter(1));
+	reverse.addEventListener("click", () => enter(0));
+	trigger?.addEventListener("click", (event) => {
 		if (journey.hidden) return;
 		event.preventDefault();
 		journey.scrollIntoView({ behavior: "smooth" });
@@ -337,9 +386,9 @@ function start() {
 	});
 	settings.observe(root, { attributes: true, attributeFilter: ["data-motion", "data-theme"] });
 	reduced.addEventListener("change", configure);
-	window.addEventListener("pagehide", shutdown);
+	window.addEventListener("pagehide", () => shutdown());
 	window.addEventListener("pageshow", configure);
-	document.fonts.ready.then(() => { measure = true; schedule(); });
+	document.fonts.ready.then(() => { measure = true; content?.resize(); schedule(); });
 	configure();
 }
 
